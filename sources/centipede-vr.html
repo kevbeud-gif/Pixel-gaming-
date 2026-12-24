@@ -6,6 +6,30 @@
 <meta name="color-scheme" content="dark" />
 <link rel="icon" href="data:," />
 <title>Centipede VR — Pixel Gaming</title>
+<!-- Lien avec la salle Pixel Gaming. Dans la salle : VR directe et retour à la borne.
+     Ouvert seul, ce jeu garde son menu habituel. -->
+<style>html.dans-salle #btnPlayVR,html.dans-salle .vrHint,html.dans-salle #btnArcadeVR,html.dans-salle #btnPauseVR,
+html.dans-salle #vrStatus,html.dans-salle .mrow#vrBtn,html.dans-salle #btnVR,html.dans-salle [data-act="vr"],
+html.dans-salle #btnDownload,html.jeu-seul .retour-salle{display:none!important}</style>
+<script>
+(function(){
+  var S=null;try{if(window.parent!==window)S=window.parent.SALLE_JEUX||null;}catch(e){}
+  var c=document.documentElement.classList;
+  window.LIEN_SALLE=S;
+  window.retourALaSalle=function(id){if(S)S.retour();else location.href=(/\/sources\//.test(location.pathname)?"../":"")+"pixel-gaming.html?borne="+id;};
+  if(!S){c.add("jeu-seul");return;}
+  c.add("dans-salle");
+  /* contextes 3D notés pour être rendus à la mémoire en quittant le jeu */
+  var liste=window.CONTEXTES_3D=[],g=HTMLCanvasElement.prototype.getContext;
+  HTMLCanvasElement.prototype.getContext=function(t){
+    var x=g.apply(this,arguments);
+    if(x&&/webgl/.test(t)&&liste.indexOf(x)<0)liste.push(x);return x;};
+  var X=navigator.xr;
+  if(X&&X.requestSession){var natif=X.requestSession.bind(X);
+    X.requestSession=function(t,o){return S.session(natif,t,o);};}
+})();
+</script>
+
 <meta name="claude:search" content="Jeu de tir rétro en voxels, à la première personne, inspiré de Centipede : on défend un jardin de champignons la nuit contre un mille-pattes, des araignées, des puces et un scorpion, avec une gatling. Se joue au téléphone, à la souris ou en VR (WebXR). Top 10 avec initiales. Style arcade néon.">
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -3947,7 +3971,7 @@ function rigMatrix(){
 /* retour à la salle Pixel Gaming, depuis tous les menus */
 function goHall(){
   commitScore(); saveSettings();
-  window.location.href="pixel-gaming.html?borne=centipede";
+  retourALaSalle("centipede");
 }
 /* arrivée depuis la salle sans quitter la VR : le navigateur du Quest
    peut transmettre la session à la page suivante du même site */
@@ -4611,5 +4635,6 @@ window.__centipede={ G:G, OPT:OPT, XR:XR, ARC:ARC, top:function(){ return TOP; }
     boxes:batchBoxes }; },
   computeGatlingPose:computeGatlingPose };
 </script>
+<script>if(window.LIEN_SALLE)LIEN_SALLE.pret(function(){enterVR();});</script>
 </body>
 </html>
