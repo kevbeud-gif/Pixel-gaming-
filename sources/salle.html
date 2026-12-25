@@ -4896,7 +4896,7 @@ var JEUX=[
   couleur:0x5c0d7a, accent:"#ff5ce1", ecran:"#12041f"},
  {id:"paperboy", nom:"PAPERBOY VR",      sous:"première personne", fichier:null,
   couleur:0x0d6e8f, accent:"#4df3ff", ecran:"#04141f"},
- {id:"metalslug",nom:"COMMANDO SCARABÉE",sous:"première personne", fichier:"commando-scarabee-vr.html",
+ {id:"metalslug",nom:"METAL SLUG VR",    sous:"première personne", fichier:null,
   couleur:0x6e5a0d, accent:"#ffd54d", ecran:"#171204"},
  /* Jeux branchés (fichier renseigné) : Centipede, Bomberman, Donkey Kong,
     Castlevania, Rampage. Toutes les autres bornes sont grisées
@@ -5871,29 +5871,29 @@ function dessinerEcran(b,t){
     g.fillStyle="#37474f";g.fillRect(hx4-20,hy4-8,40,16);g.fillRect(hx4+18,hy4-3,26,5);
     g.strokeStyle="#eceff1";g.lineWidth=3;g.beginPath();
     var ra2=Math.sin(t*40)*32;g.moveTo(hx4-ra2,hy4-14);g.lineTo(hx4+ra2,hy4-14);g.stroke();
-  }else{ /* commando scarabée : la machine à pattes du boss dans son hangar */
+  }else{ /* metal slug */
     var gr=g.createLinearGradient(0,0,0,H);
-    gr.addColorStop(0,"#14142a");gr.addColorStop(0.7,"#7a2c3c");gr.addColorStop(1,"#d8743c");
+    gr.addColorStop(0,"#ff9e57");gr.addColorStop(0.6,"#c95d2e");gr.addColorStop(1,"#5c3416");
     g.fillStyle=gr;g.fillRect(0,0,W,H);
-    g.fillStyle="#2c2a3a";for(var hx=0;hx<W;hx+=40)g.fillRect(hx,60,8,240);
-    g.fillStyle="#45424e";g.fillRect(0,300,W,H-300);
-    var sx=W/2+Math.sin(t*0.9)*26,sy=176+Math.abs(Math.sin(t*4))*5;
-    /* pattes */
-    for(var pt=0;pt<4;pt++){var cx=pt<2?-1:1,ec=pt%2?104:70,lv=Math.sin(t*4+pt*1.6)*6;
-      g.fillStyle="#9aa0ac";g.fillRect(sx+cx*ec-(cx<0?0:34),sy+44+lv,34,13);
-      g.fillStyle="#4c2c5a";g.fillRect(sx+cx*ec-8,sy+50+lv,16,66-lv);g.fillStyle="#1c1826";g.fillRect(sx+cx*ec-15,sy+112,30,11);}
-    /* carapace, yeux, cœur */
-    g.fillStyle="#4c2c5a";g.fillRect(sx-56,sy-34,112,30);
-    g.fillStyle="#7a4a8a";g.fillRect(sx-78,sy-10,156,66);
-    g.fillStyle="#e8b830";g.fillRect(sx-86,sy+4,9,34);g.fillRect(sx+77,sy+4,9,34);
-    g.fillStyle="#ffe14d";g.fillRect(sx-52,sy,22,13);g.fillRect(sx+30,sy,22,13);
-    var co=17+Math.sin(t*6)*3;g.fillStyle="#ff3c9a";g.fillRect(sx-co,sy+34-co,co*2,co*2);
-    g.fillStyle="#ffd0ea";g.fillRect(sx-7,sy+27,14,14);
-    /* balles roses vers le joueur, tir jaune vers le cœur */
-    for(var bl=0;bl<5;bl++){var bv=(t*0.55+bl*0.2)%1;g.fillStyle="#ff3c9a";g.beginPath();
-      g.arc(sx+(bl-2)*52*bv,sy+34+bv*170,4+bv*8,0,7);g.fill();}
-    if((t*3%1)<0.5){g.strokeStyle="#fff0a0";g.lineWidth=5;g.beginPath();g.moveTo(W-58,H-60);g.lineTo(sx+20,sy+48);g.stroke();}
-    g.fillStyle="#3c4048";g.fillRect(W-74,H-84,40,40);g.fillRect(W-66,H-100,16,20);
+    g.fillStyle="#ffe9b0";g.beginPath();g.arc(252,66,30,0,7);g.fill();
+    g.fillStyle="#6e4a22";
+    g.beginPath();g.moveTo(0,300);g.lineTo(70,208);g.lineTo(150,300);g.fill();
+    g.beginPath();g.moveTo(130,300);g.lineTo(228,186);g.lineTo(320,300);g.fill();
+    g.fillStyle="#4a3013";g.fillRect(0,300,W,100);
+    /* mini-char */
+    var tx=110+Math.sin(t*0.9)*36;
+    g.fillStyle="#7a8c3a";g.fillRect(tx-58,318,116,34);
+    g.fillRect(tx-30,292,58,28);g.fillRect(tx+24,300,64,11);
+    g.fillStyle="#2c3316";
+    for(var w2=0;w2<5;w2++){g.beginPath();g.arc(tx-42+w2*22,358,12,0,7);g.fill();}
+    g.fillStyle="#ffd54d";g.beginPath();g.arc(tx-2,282,11,0,7);g.fill();
+    /* hélico */
+    var hx2=70+((t*46)%220),hy2=88+Math.sin(t*4)*7;
+    g.fillStyle="#37474f";g.fillRect(hx2-30,hy2-11,60,22);g.fillRect(hx2+28,hy2-4,36,7);
+    g.strokeStyle="#eceff1";g.lineWidth=4;g.beginPath();
+    var ra=Math.sin(t*40)*44;g.moveTo(hx2-ra,hy2-20);g.lineTo(hx2+ra,hy2-20);g.stroke();
+    if((t*1.6%1)<0.25){g.fillStyle="#fff59d";
+      g.beginPath();g.arc(tx+96,305,13,0,7);g.fill();}
   }
   /* scanlines + bandeau attract */
   g.fillStyle="rgba(0,0,0,0.20)";
@@ -6078,7 +6078,7 @@ function construireSalle(){
     ["HIGH SCORE","#5c0d7a","#12041f","etoile",-5.6,-5.93,0,2.72],
     ["INSERT COIN","#8f2a1b","#1a0d05","pac",5.6,-5.93,0,2.72],
     ["PAPERBOY","#0d6e8f","#04141f","vaisseau",-3.9,5.93,Math.PI],
-    ["COMMANDO","#6e5a0d","#171204","etoile",3.9,5.93,Math.PI]
+    ["METAL SLUG","#6e5a0d","#171204","etoile",3.9,5.93,Math.PI]
   ];
   posters.forEach(function(p){
     var a=plan(1.05,1.58,matTex(texAffiche(p[0],p[1],p[2],p[3]),0.6),
@@ -6148,7 +6148,7 @@ function construireSalle(){
      emplacements réservés aux jeux arcade, pas encore branchés. */
   construireBorne(JEUX[14],-5.2,-5.05, 0);            // Tapper (réservée)
   construireBorne(JEUX[0], -3.55,-5.05, 0);           // Galaga, au fond face à l'entrée
-  construireBorne(JEUX[5],  3.55,-5.05, 0);           // Commando Scarabée, au fond face à l'entrée
+  construireBorne(JEUX[5],  3.55,-5.05, 0);           // Metal Slug, au fond face à l'entrée
   construireBorne(JEUX[15], 5.2,-5.05, 0);            // Nouveau jeu (emplacement réservé)
   construireBorne(JEUX[6], -7.15,-3.9, Math.PI/2);    // Bomberman (réservée)
   construireBorne(JEUX[7], -7.15,-2.35,Math.PI/2);    // Donkey Kong (branché)
