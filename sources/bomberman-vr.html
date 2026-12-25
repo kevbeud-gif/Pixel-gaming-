@@ -25,8 +25,15 @@ html.dans-salle #btnDownload,html.jeu-seul .retour-salle{display:none!important}
     var x=g.apply(this,arguments);
     if(x&&/webgl/.test(t)&&liste.indexOf(x)<0)liste.push(x);return x;};
   var X=navigator.xr;
-  if(X&&X.requestSession){var natif=X.requestSession.bind(X);
-    X.requestSession=function(t,o){return S.session(natif,t,o);};}
+  /* même chemin d'affichage VR que la salle, pour pouvoir se passer la session */
+  try{window.XRWebGLBinding=undefined;}catch(e){}
+  if(X&&X.requestSession){
+    var natif=X.requestSession.bind(X),dispo=X.isSessionSupported?X.isSessionSupported.bind(X):null;
+    X.requestSession=function(t,o){return S.session(natif,t,o);};
+    X.isSessionSupported=function(t){return S.enVR()||!dispo?Promise.resolve(true):dispo(t);};
+    if(window.XRWebGLLayer)window.XRWebGLLayer=new Proxy(window.XRWebGLLayer,{construct:function(C,a){
+      try{return Reflect.construct(C,a);}catch(e){S.note(e.message);throw e;}}});
+  }
 })();
 </script>
 

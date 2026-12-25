@@ -4896,7 +4896,7 @@ var JEUX=[
   couleur:0x5c0d7a, accent:"#ff5ce1", ecran:"#12041f"},
  {id:"paperboy", nom:"PAPERBOY VR",      sous:"première personne", fichier:null,
   couleur:0x0d6e8f, accent:"#4df3ff", ecran:"#04141f"},
- {id:"metalslug",nom:"METAL SLUG VR",    sous:"première personne", fichier:null,
+ {id:"metalslug",nom:"COMMANDO SCARABÉE",sous:"première personne", fichier:"commando-scarabee-vr.html",
   couleur:0x6e5a0d, accent:"#ffd54d", ecran:"#171204"},
  /* Jeux branchés (fichier renseigné) : Centipede, Bomberman, Donkey Kong,
     Castlevania, Rampage. Toutes les autres bornes sont grisées
@@ -4942,6 +4942,8 @@ var canvas=document.getElementById("c");
 /* Rendu pensé Quest 3S : pas d'ombres, pas de stencil, résolution
    plafonnée à plat, framebuffer XR réduit et fovéation maximale
    (le centre reste net, les bords coûtent beaucoup moins cher). */
+/* affichage VR classique : c'est lui qui permet de prêter la session aux jeux */
+try{window.XRWebGLBinding=undefined;}catch(e){}
 var renderer=new THREE.WebGLRenderer({canvas:canvas,antialias:true,
   powerPreference:"high-performance",stencil:false,alpha:false});
 renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));
@@ -5869,29 +5871,29 @@ function dessinerEcran(b,t){
     g.fillStyle="#37474f";g.fillRect(hx4-20,hy4-8,40,16);g.fillRect(hx4+18,hy4-3,26,5);
     g.strokeStyle="#eceff1";g.lineWidth=3;g.beginPath();
     var ra2=Math.sin(t*40)*32;g.moveTo(hx4-ra2,hy4-14);g.lineTo(hx4+ra2,hy4-14);g.stroke();
-  }else{ /* metal slug */
+  }else{ /* commando scarabée : la machine à pattes du boss dans son hangar */
     var gr=g.createLinearGradient(0,0,0,H);
-    gr.addColorStop(0,"#ff9e57");gr.addColorStop(0.6,"#c95d2e");gr.addColorStop(1,"#5c3416");
+    gr.addColorStop(0,"#14142a");gr.addColorStop(0.7,"#7a2c3c");gr.addColorStop(1,"#d8743c");
     g.fillStyle=gr;g.fillRect(0,0,W,H);
-    g.fillStyle="#ffe9b0";g.beginPath();g.arc(252,66,30,0,7);g.fill();
-    g.fillStyle="#6e4a22";
-    g.beginPath();g.moveTo(0,300);g.lineTo(70,208);g.lineTo(150,300);g.fill();
-    g.beginPath();g.moveTo(130,300);g.lineTo(228,186);g.lineTo(320,300);g.fill();
-    g.fillStyle="#4a3013";g.fillRect(0,300,W,100);
-    /* mini-char */
-    var tx=110+Math.sin(t*0.9)*36;
-    g.fillStyle="#7a8c3a";g.fillRect(tx-58,318,116,34);
-    g.fillRect(tx-30,292,58,28);g.fillRect(tx+24,300,64,11);
-    g.fillStyle="#2c3316";
-    for(var w2=0;w2<5;w2++){g.beginPath();g.arc(tx-42+w2*22,358,12,0,7);g.fill();}
-    g.fillStyle="#ffd54d";g.beginPath();g.arc(tx-2,282,11,0,7);g.fill();
-    /* hélico */
-    var hx2=70+((t*46)%220),hy2=88+Math.sin(t*4)*7;
-    g.fillStyle="#37474f";g.fillRect(hx2-30,hy2-11,60,22);g.fillRect(hx2+28,hy2-4,36,7);
-    g.strokeStyle="#eceff1";g.lineWidth=4;g.beginPath();
-    var ra=Math.sin(t*40)*44;g.moveTo(hx2-ra,hy2-20);g.lineTo(hx2+ra,hy2-20);g.stroke();
-    if((t*1.6%1)<0.25){g.fillStyle="#fff59d";
-      g.beginPath();g.arc(tx+96,305,13,0,7);g.fill();}
+    g.fillStyle="#2c2a3a";for(var hx=0;hx<W;hx+=40)g.fillRect(hx,60,8,240);
+    g.fillStyle="#45424e";g.fillRect(0,300,W,H-300);
+    var sx=W/2+Math.sin(t*0.9)*26,sy=176+Math.abs(Math.sin(t*4))*5;
+    /* pattes */
+    for(var pt=0;pt<4;pt++){var cx=pt<2?-1:1,ec=pt%2?104:70,lv=Math.sin(t*4+pt*1.6)*6;
+      g.fillStyle="#9aa0ac";g.fillRect(sx+cx*ec-(cx<0?0:34),sy+44+lv,34,13);
+      g.fillStyle="#4c2c5a";g.fillRect(sx+cx*ec-8,sy+50+lv,16,66-lv);g.fillStyle="#1c1826";g.fillRect(sx+cx*ec-15,sy+112,30,11);}
+    /* carapace, yeux, cœur */
+    g.fillStyle="#4c2c5a";g.fillRect(sx-56,sy-34,112,30);
+    g.fillStyle="#7a4a8a";g.fillRect(sx-78,sy-10,156,66);
+    g.fillStyle="#e8b830";g.fillRect(sx-86,sy+4,9,34);g.fillRect(sx+77,sy+4,9,34);
+    g.fillStyle="#ffe14d";g.fillRect(sx-52,sy,22,13);g.fillRect(sx+30,sy,22,13);
+    var co=17+Math.sin(t*6)*3;g.fillStyle="#ff3c9a";g.fillRect(sx-co,sy+34-co,co*2,co*2);
+    g.fillStyle="#ffd0ea";g.fillRect(sx-7,sy+27,14,14);
+    /* balles roses vers le joueur, tir jaune vers le cœur */
+    for(var bl=0;bl<5;bl++){var bv=(t*0.55+bl*0.2)%1;g.fillStyle="#ff3c9a";g.beginPath();
+      g.arc(sx+(bl-2)*52*bv,sy+34+bv*170,4+bv*8,0,7);g.fill();}
+    if((t*3%1)<0.5){g.strokeStyle="#fff0a0";g.lineWidth=5;g.beginPath();g.moveTo(W-58,H-60);g.lineTo(sx+20,sy+48);g.stroke();}
+    g.fillStyle="#3c4048";g.fillRect(W-74,H-84,40,40);g.fillRect(W-66,H-100,16,20);
   }
   /* scanlines + bandeau attract */
   g.fillStyle="rgba(0,0,0,0.20)";
@@ -6076,7 +6078,7 @@ function construireSalle(){
     ["HIGH SCORE","#5c0d7a","#12041f","etoile",-5.6,-5.93,0,2.72],
     ["INSERT COIN","#8f2a1b","#1a0d05","pac",5.6,-5.93,0,2.72],
     ["PAPERBOY","#0d6e8f","#04141f","vaisseau",-3.9,5.93,Math.PI],
-    ["METAL SLUG","#6e5a0d","#171204","etoile",3.9,5.93,Math.PI]
+    ["COMMANDO","#6e5a0d","#171204","etoile",3.9,5.93,Math.PI]
   ];
   posters.forEach(function(p){
     var a=plan(1.05,1.58,matTex(texAffiche(p[0],p[1],p[2],p[3]),0.6),
@@ -6146,7 +6148,7 @@ function construireSalle(){
      emplacements réservés aux jeux arcade, pas encore branchés. */
   construireBorne(JEUX[14],-5.2,-5.05, 0);            // Tapper (réservée)
   construireBorne(JEUX[0], -3.55,-5.05, 0);           // Galaga, au fond face à l'entrée
-  construireBorne(JEUX[5],  3.55,-5.05, 0);           // Metal Slug, au fond face à l'entrée
+  construireBorne(JEUX[5],  3.55,-5.05, 0);           // Commando Scarabée, au fond face à l'entrée
   construireBorne(JEUX[15], 5.2,-5.05, 0);            // Nouveau jeu (emplacement réservé)
   construireBorne(JEUX[6], -7.15,-3.9, Math.PI/2);    // Bomberman (réservée)
   construireBorne(JEUX[7], -7.15,-2.35,Math.PI/2);    // Donkey Kong (branché)
@@ -7028,7 +7030,7 @@ function sansVR(){$("vrBtn").classList.add("indispo");$("vrNote").textContent="�
    ============================================================ */
 var SALLE_JEUX=window.SALLE_JEUX=(function(){
   var X=navigator.xr,courante=null,proprio="salle",attente=[],cadre=null,entree=null,
-      sauve=null,partage=true,natifVR=false,images=0,garde=0,numero=0,enOuverture=false;
+      sauve=null,partage=true,natifVR=false,images=0,garde=0,numero=0,enOuverture=false,raison="";
 
   /* chaque image et chaque événement VR va à celui qui a la main */
   function instrumenter(s){
@@ -7075,8 +7077,10 @@ var SALLE_JEUX=window.SALLE_JEUX=(function(){
       if(courante===s)courante=null;attente=[];clearTimeout(garde);
       if(!cadre)return;
       setTimeout(function(){if(cadre)renderer.setAnimationLoop(null);},0);
-      if(partage&&proprio!=="salle"&&images<5){partage=false;panneau();}
-      else choixVR(true);
+      if(partage&&proprio!=="salle"&&images<5){
+        /* le casque a refusé le prêt : le jeu essaie d'ouvrir lui-même la VR, sans rien demander */
+        partage=false;if(!raison)raison="aucune image reçue";panneau();if(entree)entree();
+      }else panneau();
     });
     return s;
   }
@@ -7085,22 +7089,27 @@ var SALLE_JEUX=window.SALLE_JEUX=(function(){
     X.requestSession=function(t,o){return brut(t,o).then(function(s){courante=s;return instrumenter(s);});};
   }
   function docJeu(){try{return cadre&&cadre.contentDocument;}catch(e){return null;}}
-  /* VR quittée exprès : le bouton VR du jeu réapparaît pour pouvoir y retourner */
-  function choixVR(on){var d=docJeu();if(d&&d.documentElement)d.documentElement.classList.toggle("dans-salle",!on);}
-  /* secours si le casque refuse le prêt de session : une seule pression suffit */
+  /* Entré en VR dans la salle = VR partout : le jeu ne propose jamais le choix.
+     Si la VR se coupe, une pression n'importe où la relance (ou retour à la salle). */
   function panneau(){
-    var d=docJeu();if(!d||!d.body||!entree)return;
-    var b=d.createElement("button");b.id="entrerVR";
-    b.style.cssText="position:fixed;inset:0;z-index:2147483000;border:0;background:#05010f;color:#fff;font:900 32px/1.5 Arial,sans-serif;cursor:pointer";
-    b.textContent="Appuie n'importe où pour entrer dans le jeu";
-    b.onclick=function(){entree();};d.body.appendChild(b);
+    var d=docJeu();if(!d||!d.body||!entree||d.getElementById("entrerVR"))return;
+    var f=d.createElement("div");f.id="entrerVR";
+    f.style.cssText="position:fixed;inset:0;z-index:2147483000;background:#05010f;display:flex;flex-direction:column";
+    var b=d.createElement("button"),r=d.createElement("button"),st=";border:0;border-radius:0;margin:0;min-width:0;cursor:pointer;font-family:Arial,sans-serif;font-weight:900;width:100%";
+    b.style.cssText="flex:1;background:#05010f;color:#fff;font-size:32px;line-height:1.5;padding:20px"+st;
+    b.textContent="Appuie ici pour continuer en VR";
+    if(raison){var i=d.createElement("div");i.textContent="Détail : "+raison;i.style.cssText="font:400 14px/1.4 Arial,sans-serif;color:#b9b2d6;margin-top:16px";b.appendChild(i);}
+    b.onclick=function(){entree();};
+    r.style.cssText="background:#2a1250;color:#fff;font-size:20px;padding:20px"+st;
+    r.textContent="← Salle d'arcade";r.onclick=function(){retour();};
+    f.appendChild(b);f.appendChild(r);d.body.appendChild(f);
   }
   function oterPanneau(){var d=docJeu(),b=d&&d.getElementById("entrerVR");if(b)b.remove();}
 
   /* appelé par le jeu à la place de navigator.xr.requestSession */
   function session(natif,type,opt){
     if(!partage)return natif(type,opt).then(function(s){
-      natifVR=true;oterPanneau();s.addEventListener("end",function(){natifVR=false;choixVR(true);});return s;});
+      natifVR=true;oterPanneau();s.addEventListener("end",function(){natifVR=false;panneau();});return s;});
     var jeton="jeu"+numero,dejaLa=!!courante;
     if(dejaLa&&proprio==="salle"){
       var r=courante.renderState;
@@ -7119,14 +7128,14 @@ var SALLE_JEUX=window.SALLE_JEUX=(function(){
   function pret(fn){
     entree=fn;enOuverture=false;
     if(courante&&partage)fn();
-    else if(courante)courante.end().then(panneau,panneau);   /* prêt refusé plus tôt : secours direct */
+    else if(courante)courante.end().then(function(){panneau();fn();},panneau);   /* prêt refusé plus tôt : secours direct */
     else renderer.setAnimationLoop(null);
     if(cadre){try{cadre.contentWindow.focus();}catch(e){}}
   }
   function bloc(f){return document.getElementById("jeu:"+f);}
   function ouvrir(jeu){
     if(cadre||enOuverture)return;
-    enOuverture=true;etat="chargement";numero++;natifVR=false;entree=null;sauve=null;
+    enOuverture=true;etat="chargement";numero++;natifVR=false;raison="";entree=null;sauve=null;
     dire("Chargement de "+jeu.nom+"…");
     var b64=bloc(jeu.fichier).textContent.trim(),bin=atob(b64),o=new Uint8Array(bin.length);
     for(var i=0;i<bin.length;i++)o[i]=bin.charCodeAt(i);
@@ -7181,7 +7190,8 @@ var SALLE_JEUX=window.SALLE_JEUX=(function(){
     b.textContent="Appuie n'importe où pour revenir dans la salle";
     b.onclick=function(){b.remove();lancerVR();};document.body.appendChild(b);
   }
-  return {contient:function(f){return !!bloc(f);},ouvrir:ouvrir,pret:pret,session:session,retour:retour};
+  return {contient:function(f){return !!bloc(f);},ouvrir:ouvrir,pret:pret,session:session,retour:retour,
+    enVR:function(){return !!courante;},note:function(m){raison=String(m);}};
 })();
 function lancerVR(){
   initAudio();
